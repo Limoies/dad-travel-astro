@@ -1,0 +1,56 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import RouteMap from "@/components/RouteMap.tsx"
+import { getRoutesWithPostCount } from "@/lib/posts"
+
+const routes = getRoutesWithPostCount()
+---
+
+<BaseLayout title="旅行路线 - 老爸自驾日志" description="老爸的自驾旅行路线">
+  <section class="mx-auto max-w-6xl px-4 pt-24 pb-16">
+    <div class="mb-8 flex items-center gap-3 animate-slide-up">
+      <div class="h-5 w-0.5 rounded-full bg-pine" />
+      <h1 class="text-xl font-semibold text-foreground">所有路线</h1>
+      <span class="text-xs text-subtle">({routes.length} 条)</span>
+    </div>
+
+    {routes.length > 0 && (
+      <div class="mb-12 rounded-2xl bg-white p-1.5 animate-border-flow">
+        <RouteMap routes={routes} client:load />
+      </div>
+    )}
+
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {routes.map((route, i) => (
+        <a
+          href={`/routes/${route.slug}`}
+          class="card-glow group rounded-xl border border-border bg-white p-5 animate-slide-up"
+          style={`animation-delay: ${0.05 + i * 0.08}s`}
+        >
+          <div class="h-0.5 w-8 rounded-full bg-pine/40 group-hover:bg-pine transition-all duration-500 mb-4" />
+          <div class="flex items-center gap-3 mb-3">
+            <div
+              class="flex h-10 w-10 items-center justify-center rounded-lg text-xs font-medium transition-all duration-300"
+              style={`background: ${route.color || '#2d6a4f'}20; color: ${route.color || '#2d6a4f'}`}
+            >
+              {route.slug.charAt(0).toUpperCase()}
+            </div>
+            <div>
+              <h2 class="text-sm font-medium text-foreground group-hover:text-pine transition-colors duration-300">
+                {route.title}
+              </h2>
+              <p class="text-xs text-subtle">{route.date}</p>
+            </div>
+          </div>
+          <p class="text-xs leading-relaxed text-muted line-clamp-2">{route.description}</p>
+          <div class="mt-3 flex items-center gap-3 text-xs text-subtle">
+            <span class="flex items-center gap-1">
+              <span class="inline-block h-1 w-1 rounded-full bg-pine/60 animate-pulse-pine" />
+              {route.postCount} 篇日志
+            </span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

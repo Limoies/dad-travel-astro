@@ -1,0 +1,33 @@
+---
+import "@/styles/globals.css"
+import Header from "@/components/Header.astro"
+import Footer from "@/components/Footer.astro"
+import ParticlesBackground from "@/components/ParticlesBackground.tsx"
+
+export interface Props {
+  title?: string
+  description?: string
+}
+
+const { title = "老爸自驾日志", description = "用方向盘丈量大地，用镜头定格风景 —— 自驾游旅行日志" } = Astro.props
+---
+
+<!DOCTYPE html>
+<html lang="zh-CN" class="h-full antialiased">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  </head>
+  <body class="flex min-h-full flex-col">
+    <ParticlesBackground client:only="react" />
+    <Header />
+    <main class="flex-1 pt-20">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

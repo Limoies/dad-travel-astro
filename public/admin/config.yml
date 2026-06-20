@@ -1,0 +1,52 @@
+backend:
+  name: github
+  repo: Limoies/dad-travel-blog
+  branch: main
+  base_url: https://dad-travel.pages.dev
+  auth_endpoint: /api/auth
+
+# 当使用本地开发时，可以用代理模式
+# 生产环境用上面的 GitHub OAuth
+local_backend: false
+
+media_folder: public/images/uploads
+public_folder: /images/uploads
+
+publish_mode: editorial_workflow
+
+collections:
+  - name: routes
+    label: "🗺️ 旅行路线"
+    folder: content/routes
+    create: true
+    delete: true
+    extension: md
+    format: frontmatter
+    slug: "{{slug}}"
+    fields:
+      - { label: "路线名称", name: "title", widget: "string" }
+      - { label: "日期", name: "date", widget: "string", hint: "如 2025-06" }
+      - { label: "描述", name: "description", widget: "text" }
+      - { label: "封面图", name: "cover", widget: "image", required: false }
+      - { label: "路线颜色", name: "color", widget: "string", default: "#2d6a4f", hint: "如 #2d6a4f" }
+      - { label: "坐标点", name: "coordinates", widget: "list", field: { label: "坐标", name: "coord", widget: "string", hint: "纬度,经度 如 43.82,87.62" } }
+      - { label: "标签", name: "tags", widget: "list", required: false, field: { label: "标签", name: "tag", widget: "string" } }
+      - { label: "正文", name: "body", widget: "markdown", required: false }
+
+  - name: posts
+    label: "📝 旅行日志"
+    folder: content/posts
+    create: true
+    delete: true
+    extension: md
+    format: frontmatter
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    fields:
+      - { label: "标题", name: "title", widget: "string" }
+      - { label: "日期", name: "date", widget: "datetime", format: "YYYY-MM-DD" }
+      - { label: "所属路线", name: "route", widget: "relation", collection: "routes", search_fields: ["title"], value_field: "{{slug}}" }
+      - { label: "地点", name: "location", widget: "string" }
+      - { label: "坐标", name: "coordinates", widget: "string", required: false, hint: "纬度,经度 如 43.82,87.62" }
+      - { label: "标签", name: "tags", widget: "list", required: false, field: { label: "标签", name: "tag", widget: "string" } }
+      - { label: "封面图", name: "cover", widget: "image", required: false }
+      - { label: "正文", name: "body", widget: "markdown" }

@@ -1,0 +1,93 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import RouteDetailMap from "@/components/RouteDetailMap.tsx"
+import { getRouteBySlug, getPostsByRoute } from "@/lib/posts"
+
+export async function getStaticPaths() {
+  const { getAllRoutes } = await import("@/lib/posts")
+  const routes = getAllRoutes()
+  return routes.map((route) => ({
+    params: { slug: route.slug },
+    props: { route },
+  }))
+}
+
+const { slug } = Astro.params
+const route = getRouteBySlug(slug!)
+const posts = getPostsByRoute(slug!)
+---
+
+{route && (
+  <BaseLayout title={`${route.title} - 老爸自驾日志`} description={route.description}>
+    <section class="mx-auto max-w-6xl px-4 pt-24 pb-16">
+      <!-- 头部 -->
+      <div class="mb-8 animate-slide-up">
+        <div class="flex items-center gap-3 mb-2">
+          <a href="/routes" class="text-xs text-muted hover:text-pine transition-colors">&larr; 所有路线</a>
+        </div>
+        <div class="flex items-center gap-3">
+          <div
+            class="flex h-10 w-10 items-center justify-center rounded-lg text-sm font-medium"
+            style={`background: ${route.color || '#2d6a4f'}20; color: ${route.color || '#2d6a4f'}`}
+          >
+            {route.slug.charAt(0).toUpperCase()}
+          </div>
+          <div>
+            <h1 class="text-xl font-semibold text-foreground">{route.title}</h1>
+            <p class="text-xs text-subtle mt-0.5">{route.date}</p>
+          </div>
+        </div>
+        <p class="mt-4 text-sm text-muted leading-relaxed max-w-2xl">{route.description}</p>
+      </div>
+
+      <!-- 地图 -->
+      {route.coordinates.length > 0 && (
+        <div class="mb-12 rounded-2xl bg-white p-1.5 animate-border-flow">
+          <RouteDetailMap
+            coordinates={route.coordinates}
+            color={route.color || "#2d6a4f"}
+            title={route.title}
+            client:load
+          />
+        </div>
+      )}
+
+      <!-- 相关日志 -->
+      {posts.length > 0 && (
+        <>
+          <div class="mb-6 flex items-center gap-3">
+            <div class="h-5 w-0.5 rounded-full bg-pine" />
+            <h2 class="text-sm font-medium text-foreground">相关日志 ({posts.length})</h2>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            {posts.map((post, i) => (
+              <a
+                href={`/posts/${post.slug}`}
+                class="card-glow group rounded-xl border border-border bg-white p-5 animate-slide-up"
+                style={`animation-delay: ${0.05 + i * 0.08}s`}
+              >
+                <div class="h-0.5 w-6 rounded-full bg-pine/30 group-hover:bg-pine/60 transition-all duration-500 mb-3" />
+                <div class="flex items-center gap-2 text-xs text-subtle mb-2">
+                  <span class="inline-block h-1.5 w-1.5 rounded-full bg-pine/50 animate-pulse-pine" />
+                  <span>{post.date}</span>
+                  <span class="text-border">·</span>
+                  <span>{post.location}</span>
+                </div>
+                <h3 class="text-base font-medium text-foreground group-hover:text-pine transition-colors duration-300">
+                  {post.title}
+                </h3>
+                {post.tags && post.tags.length > 0 && (
+                  <div class="mt-3 flex flex-wrap gap-1.5">
+                    {post.tags.slice(0, 3).map((tag) => (
+                      <span class="rounded-full bg-pine-light px-2.5 py-0.5 text-xs text-pine/70">{tag}</span>
+                    ))}
+                  </div>
+                )}
+              </a>
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  </BaseLayout>
+)}

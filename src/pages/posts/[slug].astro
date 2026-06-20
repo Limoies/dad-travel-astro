@@ -1,0 +1,107 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import { getAllPosts, getPostBySlug } from "@/lib/posts"
+
+export async function getStaticPaths() {
+  const posts = getAllPosts()
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }))
+}
+
+const { slug } = Astro.params
+const post = getPostBySlug(slug!)
+---
+
+{post && (
+  <BaseLayout title={`${post.title} - 老爸自驾日志`} description={post.title}>
+    <article class="mx-auto max-w-3xl px-4 pt-24 pb-16">
+      <!-- 元信息 -->
+      <div class="mb-8 animate-slide-up">
+        <a href="/" class="text-xs text-muted hover:text-pine transition-colors">&larr; 返回首页</a>
+
+        <h1 class="mt-4 text-2xl font-bold text-foreground">{post.title}</h1>
+
+        <div class="mt-3 flex flex-wrap items-center gap-3 text-xs text-subtle">
+          <span class="flex items-center gap-1">
+            <span class="inline-block h-1.5 w-1.5 rounded-full bg-pine/50 animate-pulse-pine" />
+            {post.date}
+          </span>
+          <span class="text-border">·</span>
+          <span>{post.location}</span>
+          {post.route && (
+            <>
+              <span class="text-border">·</span>
+              <a href={`/routes/${post.route}`} class="text-pine hover:underline">
+                #{post.route}
+              </a>
+            </>
+          )}
+        </div>
+
+        {post.tags && post.tags.length > 0 && (
+          <div class="mt-3 flex flex-wrap gap-1.5">
+            {post.tags.map((tag) => (
+              <span class="rounded-full bg-pine-light px-2.5 py-0.5 text-xs text-pine/70">
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <!-- 封面图（自适应高度，不裁剪） -->
+      {post.cover && (
+        <div class="mb-8 rounded-xl overflow-hidden bg-stone-50 animate-slide-up anim-delay-1">
+          <img
+            src={post.cover}
+            alt={post.title}
+            class="w-full max-h-[500px] object-contain mx-auto"
+          />
+        </div>
+      )}
+
+      <!-- 正文（支持图片语法） -->
+      <div class="prose prose-sm max-w-none animate-slide-up anim-delay-2">
+        {post.content.split('\n').map(line => {
+          // 图片语法 ![](src)
+          const imgMatch = line.match(/^!\[(.*?)\]\((.*?)\)$/)
+          if (imgMatch) {
+            return (
+              <div class="my-4 rounded-xl overflow-hidden bg-stone-50">
+                <img
+                  src={imgMatch[2]}
+                  alt={imgMatch[1]}
+                  class="w-full max-h-[400px] object-contain mx-auto"
+                />
+                {imgMatch[1] && (
+                  <p class="text-center text-xs text-subtle py-2">{imgMatch[1]}</p>
+                )}
+              </div>
+            )
+          }
+
+          if (line.startsWith('## ')) {
+            return <h2 class="text-lg font-semibold text-foreground mt-8 mb-3">{line.replace('## ', '')}</h2>
+          }
+          if (line.startsWith('### ')) {
+            return <h3 class="text-base font-medium text-foreground mt-6 mb-2">{line.replace('### ', '')}</h3>
+          }
+          if (line.startsWith('- ')) {
+            return <li class="text-sm text-muted ml-4 list-disc">{line.replace('- ', '')}</li>
+          }
+          if (line.trim() === '') {
+            return <div class="h-3" />
+          }
+          return <p class="text-sm text-muted leading-relaxed">{line}</p>
+        })}
+      </div>
+
+      <!-- 底部导航 -->
+      <div class="mt-12 pt-8 border-t border-border">
+        <a href="/" class="text-xs text-muted hover:text-pine transition-colors">&larr; 返回首页</a>
+      </div>
+    </article>
+  </BaseLayout>
+)}
