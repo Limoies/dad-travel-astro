@@ -1,8 +1,8 @@
 backend:
   name: github
-  repo: Limoies/dad-travel-blog
+  repo: Limoies/dad-travel-astro
   branch: main
-  base_url: https://dad-travel.pages.dev
+  base_url: https://dad-travel-astro.pages.dev
   auth_endpoint: /api/auth
 
 # 当使用本地开发时，可以用代理模式

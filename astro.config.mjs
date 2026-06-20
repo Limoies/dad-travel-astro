@@ -9,5 +9,5 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
   },
-  site: "https://dad-travel.pages.dev",
+  site: "https://dad-travel-astro.pages.dev",
 });
